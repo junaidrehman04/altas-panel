@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="apps/web/public/favicon.svg" alt="Altas Panel" width="72" height="72" />
+  <img src="docs/images/altas-logo.svg" alt="Altas Panel" width="72" height="72" />
 </p>
 
 <h1 align="center">Altas Panel</h1>
