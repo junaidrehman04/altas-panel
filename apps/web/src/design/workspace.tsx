@@ -5,6 +5,7 @@ import { useAuth } from "../lib/auth"
 import type { AlertItem, ApmView, Bootstrap, EdgeView, HardwareView, Range } from "../lib/panel"
 import { rememberSignIn } from "./auth-screen"
 import { ApmPage } from "./pages/apm"
+import { DomainsPage } from "./pages/domains"
 import { EdgePage } from "./pages/edge"
 import { HardwarePage } from "./pages/hardware"
 import { Shell, type Screen, type Theme } from "./shell"
@@ -70,7 +71,7 @@ export function Workspace({
 
   useEffect(() => {
     const liveCapable = range === "1h" || range === "6h" || range === "24h"
-    if (!live || !liveCapable || screen === "updates") return
+    if (!live || !liveCapable || screen === "updates" || screen === "domains") return
     const timer = window.setInterval(() => { void load({ soft: true }) }, 10000)
     return () => window.clearInterval(timer)
   }, [live, load, range, screen])
@@ -93,6 +94,7 @@ export function Workspace({
       if (e.key === "e") setScreen("edge")
       if (e.key === "a") setScreen("apm")
       if (e.key === "h") setScreen("hardware")
+      if (e.key === "d") setScreen("domains")
       prefix = false
     }
     window.addEventListener("keydown", onKey)
@@ -143,6 +145,7 @@ export function Workspace({
         {screen === "edge" && <EdgePage key={nonce} data={edge} loading={loading} initialTab={tab} />}
         {screen === "apm" && <ApmPage key={nonce} data={apm} loading={loading} initialTab={tab} onSelect={(id) => { setProject(id); setNonce((n) => n + 1) }} />}
         {screen === "hardware" && <HardwarePage key={nonce} data={hardware} loading={loading} initialTab={tab} />}
+        {screen === "domains" && <DomainsPage key={nonce} initialTab={tab} />}
         {screen === "updates" && <UpdatesPage />}
       </Shell>
       {accountOpen && <EnrollDialog enabled={!!(user.totp_enabled ?? boot.user.totp_enabled)} onClose={() => setAccountOpen(false)} onChanged={() => { void refresh(); setAccountOpen(false) }} />}

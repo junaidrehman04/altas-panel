@@ -19,6 +19,9 @@ func TestPanelEndpointsRequireSession(t *testing.T) {
 		"/api/panel/hardware?range=7d",
 		"/api/alerts",
 		"/api/me/totp/setup",
+		"/api/domains",
+		"/api/dns/status",
+		"/api/dns/nameservers",
 	} {
 		method := http.MethodGet
 		var body *strings.Reader

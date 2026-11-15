@@ -97,7 +97,7 @@ It exists because many panels are heavy, opaque about memory, or tied to a vendo
 - **Self-hosted** — Install from source, Docker Compose, or the official systemd installer. No dependency on a centralized hosting provider to operate the panel.
 - **Open source** — MIT license. Inspect, fork, and extend.
 
-This release monitors the **local host**. Multi-server, domains, mail, and AI Server Doctor are on the roadmap — not claimed as shipped.
+This release monitors the **local host** and can manage domains/DNS with optional live CoreDNS. Multi-server, SSL, mail, and AI Server Doctor remain on the roadmap.
 
 ---
 
@@ -183,7 +183,8 @@ Product-direction images under `docs/images/` (domains, mail) show future produc
 | Container create / start / stop from templates | Planned |
 | File manager | Planned |
 | Multi-server host picker | Planned (local host only today) |
-| Multi-domain, SSL, mail suite, AI Server Doctor | Planned |
+| Multi-domain + DNS records + custom nameservers + CoreDNS authoritative DNS | Shipped |
+| SSL certificates, mail suite, AI Server Doctor | Planned |
 
 ---
 
@@ -231,6 +232,7 @@ Design references:
 - [docs/architecture/phase-1-stacks-monitoring.md](docs/architecture/phase-1-stacks-monitoring.md)
 - [docs/architecture/analytics-metrics.md](docs/architecture/analytics-metrics.md)
 - [docs/architecture/auto-update.md](docs/architecture/auto-update.md)
+- [docs/architecture/domains-dns.md](docs/architecture/domains-dns.md)
 
 ---
 
@@ -439,7 +441,7 @@ Status reflects the repository and [CHANGELOG](CHANGELOG.md) as of the latest ve
 
 ### Shipped
 
-- [x] Local-host monitoring shell (Edge, Projects & APM, Hardware)
+- [x] Local-host monitoring shell (Edge, Projects & APM, Hardware, Domains)
 - [x] Accounts, sessions, password reset, TOTP
 - [x] `/proc` metrics + SQLite history + panel analytics
 - [x] Optional GeoLite2 country map
@@ -457,7 +459,7 @@ Status reflects the repository and [CHANGELOG](CHANGELOG.md) as of the latest ve
 ### Planned
 
 - [ ] Multi-server management / host picker
-- [ ] Domain management and DNS records
+- [x] Domain management, DNS records, custom nameservers, CoreDNS authoritative DNS
 - [ ] SSL certificate management
 - [ ] Email hosting and mail management (DKIM / SPF / DMARC)
 - [ ] AI-powered Server Doctor

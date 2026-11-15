@@ -49,6 +49,9 @@ func newConfiguredApp(t *testing.T, mutate func(*config.Config)) (http.Handler, 
 		ArgonMemory:  8 * 1024,
 		ArgonTime:    1,
 		ArgonThreads: 1,
+		DNSRoot:      filepath.Join(dir, "dns"),
+		DNSUnit:      "altas-dns",
+		DNSBin:       filepath.Join(dir, "coredns-missing"),
 	}
 	if mutate != nil {
 		mutate(&cfg)

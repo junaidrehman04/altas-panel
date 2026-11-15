@@ -114,6 +114,13 @@
 .segmented button.on { background: var(--surface); color: var(--heading); box-shadow: 0 1px 2px rgba(15, 23, 42, .12), 0 0 0 1px var(--border); font-weight: 600; }
 [data-theme='dark'] .segmented button.on { background: #22324d; box-shadow: none; }
 
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+.form-grid .field { margin-bottom: 10px; }
+.input, .field select, .field input.input { height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--heading); font-size: 13px; width: 100%; }
+.input:focus, .field select:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus); }
+.linkish { border: 0; background: none; color: var(--primary); cursor: pointer; padding: 0; text-align: left; }
+.linkish:hover { text-decoration: underline; }
+@media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 12.5px; }
 .field > span { font-weight: 500; color: var(--heading); }
 .field input { height: 38px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--heading); font-size: 13px; width: 100%; }

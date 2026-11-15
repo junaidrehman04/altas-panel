@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Domains screen (Domains, DNS, Nameservers) matching the monitoring shell
+- Multi-domain CRUD, DNS records (A/AAAA/CNAME/MX/TXT/NS/SRV/CAA), custom NS1/NS2 profiles
+- CoreDNS zone export under `ALTAS_DNS_ROOT`, `altas-dns` systemd unit (disabled until enabled in-panel)
+- Admin-gated `/api/domains` and `/api/dns/*` APIs
+
 ## 0.3.0
 
 Official host install and a self-update path that matches it.

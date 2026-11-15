@@ -43,6 +43,9 @@ type Config struct {
 	MaxMindLicenseKey string
 	AccessLog         string
 	Org               string
+	DNSRoot           string
+	DNSBin            string
+	DNSUnit           string
 }
 
 func Load() Config {
@@ -76,7 +79,53 @@ func Load() Config {
 		MaxMindLicenseKey: licenseKey(),
 		AccessLog:         strings.TrimSpace(os.Getenv("ALTAS_ACCESS_LOG")),
 		Org:               orgEnv(),
+		DNSRoot:           dnsRoot(),
+		DNSBin:            strings.TrimSpace(os.Getenv("ALTAS_DNS_BIN")),
+		DNSUnit:           dnsUnit(),
 	}
+}
+
+func dnsRoot() string {
+	fallback := "/var/lib/altas/dns"
+	if strings.TrimSpace(os.Getenv("ALTAS_ENV")) != "production" {
+		if abs, err := filepath.Abs("data/dns"); err == nil {
+			fallback = abs
+		}
+	}
+	value := strings.TrimSpace(os.Getenv("ALTAS_DNS_ROOT"))
+	if value == "" {
+		return fallback
+	}
+	if len(value) > 256 || strings.Contains(value, "..") || strings.ContainsAny(value, "\r\n\x00") {
+		return fallback
+	}
+	if !filepath.IsAbs(value) {
+		abs, err := filepath.Abs(value)
+		if err != nil || strings.Contains(abs, "..") {
+			return fallback
+		}
+		return abs
+	}
+	return value
+}
+
+func dnsUnit() string {
+	unit := strings.TrimSpace(os.Getenv("ALTAS_DNS_UNIT"))
+	if unit == "" || len(unit) > 80 || strings.Contains(unit, "..") {
+		return "altas-dns"
+	}
+	for i, r := range unit {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
+		case r == '-' || r == '_' || r == '.' || r == '@':
+			if i == 0 {
+				return "altas-dns"
+			}
+		default:
+			return "altas-dns"
+		}
+	}
+	return unit
 }
 
 // GeoDBPath is the country database file.

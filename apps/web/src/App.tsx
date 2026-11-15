@@ -42,7 +42,15 @@ function SignedIn() {
   const [theme, setTheme] = useTheme()
   const location = useLocation()
   const navigate = useNavigate()
-  const screen: Screen = location.pathname.startsWith("/apm") ? "apm" : location.pathname.startsWith("/hardware") ? "hardware" : location.pathname.startsWith("/updates") ? "updates" : "edge"
+  const screen: Screen = location.pathname.startsWith("/apm")
+    ? "apm"
+    : location.pathname.startsWith("/hardware")
+      ? "hardware"
+      : location.pathname.startsWith("/domains")
+        ? "domains"
+        : location.pathname.startsWith("/updates")
+          ? "updates"
+          : "edge"
   if (loading) return <Boot />
   if (!user) return <Navigate to="/login" replace />
   return (
@@ -65,6 +73,7 @@ export default function App() {
       <Route path="/edge" element={<SignedIn />} />
       <Route path="/apm" element={<SignedIn />} />
       <Route path="/hardware" element={<SignedIn />} />
+      <Route path="/domains" element={<SignedIn />} />
       <Route path="/updates" element={<SignedIn />} />
       <Route path="/" element={<Navigate to="/edge" replace />} />
       <Route path="*" element={<Navigate to="/edge" replace />} />

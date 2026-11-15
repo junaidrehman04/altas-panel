@@ -5,19 +5,21 @@ import { CommandPalette, type Command } from "./palette"
 import { Dot, Icon, Segmented, Spinner, Wordmark, type IconName } from "./ui"
 import type { HostCard, PanelUser } from "../lib/panel"
 
-export type Screen = "edge" | "apm" | "hardware" | "updates"
+export type Screen = "edge" | "apm" | "hardware" | "domains" | "updates"
 export type Theme = "light" | "dark"
 
 const NAV: { id: Exclude<Screen, "updates">; label: string; icon: IconName; hint: string }[] = [
   { id: "edge", label: "Edge Traffic", icon: "globe", hint: "G E" },
   { id: "apm", label: "Projects & APM", icon: "activity", hint: "G A" },
   { id: "hardware", label: "Hardware & Kernel", icon: "cpu", hint: "G H" },
+  { id: "domains", label: "Domains", icon: "layers", hint: "G D" },
 ]
 
 export const SCREEN_TITLE: Record<Screen, string> = {
   edge: "Edge Traffic & Geo-IP Intelligence",
   apm: "Hosted Projects & Client APM",
   hardware: "Hardware, Kernel & Provider Diagnostics",
+  domains: "Domains, DNS & Nameservers",
   updates: "Updates",
 }
 
@@ -38,6 +40,8 @@ const SECTIONS: { screen: Exclude<Screen, "updates">; tab: string; label: string
   { screen: "apm", tab: "jobs", label: "APM · Jobs & mail", keywords: "cron mail" },
   { screen: "hardware", tab: "storage", label: "Hardware · Storage & sensors", keywords: "disk raid temperature inode" },
   { screen: "hardware", tab: "kernel", label: "Hardware · Kernel & security", keywords: "ports firewall ssh" },
+  { screen: "domains", tab: "dns", label: "Domains · DNS", keywords: "records zone a mx txt" },
+  { screen: "domains", tab: "nameservers", label: "Domains · Nameservers", keywords: "ns1 ns2 coredns glue" },
 ]
 
 const toneOf = (status: string) => (status === "ok" ? "ok" : status === "warning" ? "warning" : status === "critical" ? "critical" : "muted")
@@ -183,7 +187,7 @@ export function Shell({
             <ThemeSwitch theme={theme} setTheme={setTheme} />
           </div>
         </header>
-        {screen !== "updates" && (
+        {screen !== "updates" && screen !== "domains" && (
           <div className="toolbar">
             <div className="toolbar-left">
               <h1>{SCREEN_TITLE[screen]}</h1>
@@ -202,6 +206,19 @@ export function Shell({
                 <Icon name="refresh" size={14} className={loading ? "spin" : ""} />
               </button>
               <Segmented label="Time range" value={range} options={RANGE_OPTIONS} onChange={setRange} />
+            </div>
+          </div>
+        )}
+        {screen === "domains" && (
+          <div className="toolbar">
+            <div className="toolbar-left">
+              <h1>{SCREEN_TITLE.domains}</h1>
+              <span className="host-facts mono">{host.fqdn} · authoritative DNS on this host</span>
+            </div>
+            <div className="toolbar-right">
+              <button className="icon-btn refresh-btn" onClick={onRefresh} disabled={loading} aria-label="Refresh data" title="Refresh data">
+                <Icon name="refresh" size={14} className={loading ? "spin" : ""} />
+              </button>
             </div>
           </div>
         )}

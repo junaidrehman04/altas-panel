@@ -17,6 +17,7 @@ import (
 	"github.com/junaidrehman04/altas/apps/api/internal/analytics"
 	"github.com/junaidrehman04/altas/apps/api/internal/auth"
 	"github.com/junaidrehman04/altas/apps/api/internal/config"
+	"github.com/junaidrehman04/altas/apps/api/internal/dnsmgmt"
 	"github.com/junaidrehman04/altas/apps/api/internal/geoip"
 	"github.com/junaidrehman04/altas/apps/api/internal/inspect"
 	"github.com/junaidrehman04/altas/apps/api/internal/metrics"
@@ -43,6 +44,7 @@ type handler struct {
 	reader    *inspect.Reader
 	probe     stacks.Probe
 	updates   *update.Service
+	dns       *dnsmgmt.Service
 	routes    http.Handler
 }
 
@@ -92,6 +94,10 @@ func New(cfg config.Config, sqlDB *sql.DB, logger *log.Logger) *API {
 		panic(err)
 	}
 	geo := analytics.NewReloader(cfg.GeoDBPath(), logger)
+	dnsEngine, err := dnsmgmt.NewEngine(cfg.DNSRoot, cfg.DNSUnit, cfg.DNSBin)
+	if err != nil {
+		panic(err)
+	}
 	h := &handler{
 		cfg:       cfg,
 		svc:       svc,
@@ -115,6 +121,7 @@ func New(cfg config.Config, sqlDB *sql.DB, logger *log.Logger) *API {
 			OS:         cfg.UpdateOS,
 			Arch:       cfg.UpdateArch,
 		}),
+		dns: dnsmgmt.NewService(sqlDB, dnsEngine),
 	}
 
 	r := chi.NewRouter()
@@ -154,6 +161,21 @@ func New(cfg config.Config, sqlDB *sql.DB, logger *log.Logger) *API {
 	r.Post("/api/settings/updates/check", h.checkUpdates)
 	r.Post("/api/settings/updates/apply", h.applyUpdate)
 	r.Post("/api/settings/updates/rollback", h.rollbackUpdate)
+	r.Get("/api/dns/status", h.dnsStatus)
+	r.Get("/api/dns/nameservers", h.listNameservers)
+	r.Put("/api/dns/nameservers", h.putNameservers)
+	r.Post("/api/dns/service/enable", h.dnsEnable)
+	r.Post("/api/dns/service/disable", h.dnsDisable)
+	r.Post("/api/dns/service/reload", h.dnsReload)
+	r.Get("/api/domains", h.listDomains)
+	r.Post("/api/domains", h.createDomain)
+	r.Get("/api/domains/{id}", h.getDomain)
+	r.Patch("/api/domains/{id}", h.patchDomain)
+	r.Delete("/api/domains/{id}", h.deleteDomain)
+	r.Get("/api/domains/{id}/records", h.listRecords)
+	r.Post("/api/domains/{id}/records", h.createRecord)
+	r.Patch("/api/domains/{id}/records/{rid}", h.patchRecord)
+	r.Delete("/api/domains/{id}/records/{rid}", h.deleteRecord)
 	r.NotFound(h.ui)
 	h.routes = r
 	return &API{h: h}

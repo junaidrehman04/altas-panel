@@ -319,4 +319,48 @@ CREATE TABLE IF NOT EXISTS alert_state (
   dismissed_at TEXT,
   PRIMARY KEY (user_id, alert_id)
 );
+
+CREATE TABLE IF NOT EXISTS dns_nameserver_sets (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  primary_ns TEXT NOT NULL,
+  secondary_ns TEXT NOT NULL,
+  primary_ipv4 TEXT NOT NULL DEFAULT '',
+  primary_ipv6 TEXT NOT NULL DEFAULT '',
+  secondary_ipv4 TEXT NOT NULL DEFAULT '',
+  secondary_ipv6 TEXT NOT NULL DEFAULT '',
+  soa_mbox TEXT NOT NULL DEFAULT 'hostmaster',
+  default_ttl INTEGER NOT NULL DEFAULT 300,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS domains (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  nameserver_set_id TEXT NOT NULL REFERENCES dns_nameserver_sets(id),
+  status TEXT NOT NULL DEFAULT 'active',
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS domains_ns_set_idx ON domains(nameserver_set_id);
+
+CREATE TABLE IF NOT EXISTS dns_records (
+  id TEXT PRIMARY KEY,
+  domain_id TEXT NOT NULL REFERENCES domains(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL,
+  content TEXT NOT NULL,
+  ttl INTEGER NOT NULL DEFAULT 300,
+  priority INTEGER NOT NULL DEFAULT 0,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (domain_id, name, type, content, priority)
+);
+
+CREATE INDEX IF NOT EXISTS dns_records_domain_idx ON dns_records(domain_id);
 `
